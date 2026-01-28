@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Resume Parser</title>
+</head>
+
+<body class="bg-gray-900 text-white">
+<div class="relative isolate overflow-hidden">
+
+    <!-- HERO -->
+    <div class="mx-auto max-w-7xl px-6 pb-24 pt-10 lg:flex lg:py-32">
+        <div class="max-w-xl">
+            <h1 class="mt-10 text-4xl font-bold sm:text-5xl">
+                AI Resume Parser
+            </h1>
+            <p class="mt-6 text-lg text-gray-300">
+                Upload a PDF resume and instantly extract structured data using AI.
+            </p>
+
+            <!-- FORM -->
+            <form action="/process" method="post" enctype="multipart/form-data" class="mt-10 space-y-4">
+                <input
+                    type="file"
+                    name="pdf_doc"
+                    required
+                    accept=".pdf"
+                    class="block w-full text-sm text-gray-300
+                           file:mr-4 file:py-2 file:px-4
+                           file:rounded-full file:border-0
+                           file:text-sm file:font-semibold
+                           file:bg-blue-500 file:text-white
+                           hover:file:bg-blue-400"
+                />
+
+                <button type="submit"
+                    class="bg-blue-500 px-8 py-2.5 rounded-xl text-sm font-semibold
+                           hover:bg-blue-400 transition">
+                    Process Resume
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- RESULTS -->
+    {% if data %}
+    <div class="mx-auto max-w-6xl px-6 pb-24">
+        <h2 class="text-3xl font-bold mb-6">Parsed Resume Data</h2>
+
+        <div class="grid gap-6 md:grid-cols-2">
+            {% for key, value in data.items() %}
+            <div class="rounded-xl bg-gray-800 p-6 shadow">
+                <h3 class="text-lg font-semibold text-blue-400 mb-2">
+                    {{ key.replace("_", " ").title() }}
+                </h3>
+
+                {% if value is mapping %}
+                    <ul class="list-disc list-inside text-gray-300 space-y-1">
+                        {% for k, v in value.items() %}
+                        <li><strong>{{ k }}:</strong> {{ v }}</li>
+                        {% endfor %}
+                    </ul>
+
+                {% elif value is iterable and value is not string %}
+                    <ul class="list-disc list-inside text-gray-300 space-y-1">
+                        {% for item in value %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+
+                {% else %}
+                    <p class="text-gray-300">{{ value }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ERROR -->
+    {% if error %}
+    <div class="mx-auto max-w-3xl px-6 pb-24">
+        <div class="bg-red-500/10 border border-red-500 text-red-300 p-4 rounded-xl">
+            {{ error }}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+</body>
+</html>
